@@ -1,0 +1,81 @@
+{% extends 'base.html' %}
+{% block content %}
+<h3>Dashboard</h3>
+<div class="row">
+  <div class="col-md-4">
+    <div class="card p-3 mb-3">
+      <h5>Total Income</h5>
+      <h3>₹{{ '%.2f'|format(total_income) }}</h3>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card p-3 mb-3">
+      <h5>Total Expense</h5>
+      <h3>₹{{ '%.2f'|format(total_expense) }}</h3>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card p-3 mb-3">
+      <h5>Balance</h5>
+      <h3>₹{{ '%.2f'|format(balance) }}</h3>
+    </div>
+  </div>
+</div>
+
+<div class="row">
+  <div class="col-md-6">
+    <canvas id="catChart"></canvas>
+  </div>
+  <div class="col-md-6">
+    <canvas id="monthChart"></canvas>
+  </div>
+</div>
+
+<h4 class="mt-4">Recent Transactions</h4>
+<table class="table table-striped">
+  <thead><tr><th>Date</th><th>Type</th><th>Category</th><th>Amount</th><th>Note</th></tr></thead>
+  <tbody>
+    {% for t in recent %}
+    <tr>
+      <td>{{ t['date'] }}</td>
+      <td>{{ t['type'] }}</td>
+      <td>{{ t['category'] }}</td>
+      <td>₹{{ '%.2f'|format(t['amount']) }}</td>
+      <td>{{ t['note'] }}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+<script>
+  // Category bar chart
+  const catLabels = {{ cat_labels|tojson }};
+  const catValues = {{ cat_values|tojson }};
+  const ctx1 = document.getElementById('catChart');
+  if(ctx1){
+    new Chart(ctx1, {
+      type: 'bar',
+      data: {
+        labels: catLabels,
+        datasets: [{ label: 'Expense by Category', data: catValues }]
+      },
+      options: { responsive: true }
+    });
+  }
+
+  const months = {{ months|tojson }};
+  const monthVals = {{ month_vals|tojson }};
+  const ctx2 = document.getElementById('monthChart');
+  if(ctx2){
+    new Chart(ctx2, {
+      type: 'line',
+      data: {
+        labels: months,
+        datasets: [{ label: 'Net per month', data: monthVals, fill: true }]
+      },
+      options: { responsive: true }
+    });
+  }
+</script>
+
+{% endblock %}
